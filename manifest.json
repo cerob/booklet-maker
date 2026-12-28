@@ -1,11 +1,10 @@
 {
-	"id": "sample-plugin",
-	"name": "Sample Plugin",
+	"id": "booklet-maker",
+	"name": "Booklet Maker",
 	"version": "1.0.0",
-	"minAppVersion": "1.0.0",
-	"description": "Demonstrates some of the capabilities of the Obsidian API.",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
+	"minAppVersion": "1.13.4",
+	"description": "Turn any PDF into a print-ready booklet in a few clicks. Print on both sides, fold, and staple.",
+	"author": "cerob",
+	"authorUrl": "https://github.com/cerob",
 	"isDesktopOnly": false
 }
