@@ -40,7 +40,7 @@ If the page count does not divide evenly, blank pages are added at the end. The 
 
 A stack of more than about 10 sheets is hard to fold. For a longer document, choose 16-page signatures, fold each group of 4 sheets on its own, and bind the groups together.
 
-## Additonal notes
+## Additional notes
 
 - Links, comments, highlights added in a PDF app, and form fields are not copied to the booklet.
 - Password-protected PDFs can't be used. Save a copy without the password first.
