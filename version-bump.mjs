@@ -1,17 +1,39 @@
+/**
+ * This script makes it slightly easier to release new versions of your
+ * theme. If you are not using Github Releases with your theme, or
+ * you are not interested in automating the process, you can safely ignore
+ * this script.
+ *
+ * Usage: `$ npm run version`
+ *
+ * This script will automatically add a new entry to the versions.json file for
+ * the current version of your theme, and sync the version in manifest.json and
+ * package-lock.json with package.json.
+ */
+
+import { execSync } from 'child_process';
 import { readFileSync, writeFileSync } from 'fs';
 
 const targetVersion = process.env.npm_package_version;
 
 // read minAppVersion from manifest.json and bump version to target version
-const manifest = JSON.parse(readFileSync('manifest.json', 'utf8'));
+let manifest = JSON.parse(readFileSync('manifest.json', 'utf8'));
 const { minAppVersion } = manifest;
 manifest.version = targetVersion;
 writeFileSync('manifest.json', JSON.stringify(manifest, null, '\t'));
 
 // update versions.json with target version and minAppVersion from manifest.json
 // but only if the target version is not already in versions.json
-const versions = JSON.parse(readFileSync('versions.json', 'utf8'));
+let versions = JSON.parse(readFileSync('versions.json', 'utf8'));
 if (!(targetVersion in versions)) {
 	versions[targetVersion] = minAppVersion;
 	writeFileSync('versions.json', JSON.stringify(versions, null, '\t'));
 }
+
+// sync package-lock.json with package.json, without touching node_modules
+execSync(
+	'npm install --package-lock-only --ignore-scripts --no-audit --no-fund',
+	{
+		stdio: 'inherit',
+	},
+);
