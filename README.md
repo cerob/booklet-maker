@@ -1,118 +1,71 @@
-# Obsidian Sample Plugin
+# Booklet Maker
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+Booklet Maker is an Obsidian plugin that turns any PDF into a print-ready booklet. It is designed to be simple and reliable: Right-click a PDF, choose your paper, and create the booklet.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+The plugin arranges the pages in the correct order for you. Print the result on both sides, fold the stack in half, and staple it along the fold.
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
+![Eight PDF pages in order on the left. On the right, the booklet: sheet 1 has pages 8 and 1 on the front, and 2 and 7 on the back. Sheet 2 has 6 and 3, then 4 and 5.](images/page-order.webp)
 
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and outputs a Notice on click.
-- Registers a global interval which logs 'setInterval' to the console.
+## Create a booklet
 
-## First time developing plugins?
+1. Export your note with Obsidian's **Export to PDF** command, or use any PDF you already have.
+2. Right-click the PDF in Obsidian and choose **Create booklet**. You can also run **Booklet Maker: Create booklet from PDF** from the command palette.
+3. Choose your paper and select **Create booklet**.
 
-Quick starting guide for new plugin devs:
+The booklet is saved as a new PDF in your attachment folder. Your original PDF is not changed.
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `src/main.ts` to `main.js`.
-- Make changes to `src/main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+### Why export to PDF first?
 
-## Releasing new releases
+Exporting a note to PDF first is the better and safer approach:
 
-This template includes a GitHub Actions workflow, [`.github/workflows/release.yml`](.github/workflows/release.yml), that builds your plugin and drafts a release whenever you push a tag.
+- You can check the PDF before you make the booklet.
+- Your pages look exactly as Obsidian exported them, including your theme.
+- It works with any PDF, not only your notes.
+- Obsidian has no official way for plugins to export a note to PDF. Workarounds can break when Obsidian updates.
 
-- If your new release needs a newer version of Obsidian, update `minAppVersion` in `manifest.json` first.
-- Run `npm version patch`, `npm version minor` or `npm version major`. This bumps the version in `package.json` and `manifest.json`, and adds the new version to `versions.json` so older versions of Obsidian can download a compatible older version of your plugin.
-- `npm version` also commits these changes and tags the commit with the new version, such as `1.0.1`, so you don't need to create the tag yourself. The tag has no `v` prefix, because `.npmrc` sets `tag-version-prefix=""`.
-- Push the commit and the tag, for example `git push` and then `git push origin 1.0.1`.
-- The workflow then builds `main.js`, creates a [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds) for `main.js` and `styles.css` (if present), and creates a draft GitHub release with `manifest.json`, `main.js` and `styles.css` attached.
-- Open the draft on your repo's Releases page, add release notes, and publish it.
+## Options
 
-Users can check that a release file was built by your workflow from your repository with `gh attestation verify main.js --repo <owner>/<repo>`. Artifact attestations are available for public repositories.
+![The Create booklet dialog](images/dialog.webp)
 
-If you do not use GitHub Actions, you can release by hand instead:
+| Option                | What it does                                                                                               |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Pages                 | Which pages to include, such as `1-8, 12` or `3-`. Empty means all pages.                                  |
+| Paper                 | The sheet you will print the booklet on. A4 pages keep their full size on A3, and Letter pages on Tabloid. |
+| Fold                  | Fold the whole document as one, or as separate signatures of 4 to 32 pages.                                |
+| Double-sided printing | Long edge is the usual printer setting. For short edge, every sheet is upright on screen.                  |
+| Binding               | Left edge, or right edge for languages read from right to left.                                            |
+| Scale                 | 100% makes each page fill its half of the sheet.                                                           |
 
-- Update the version in `manifest.json` and add it to `versions.json` (or run `npm version` as above).
-- Run `npm run build`.
-- Create a new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+If the page count does not divide evenly, blank pages are added at the end. The dialog tells you how many before you create the booklet. It remembers your choices for next time.
 
-## Adding your plugin to the community plugin list
+A stack of more than about 10 sheets is hard to fold. For a longer document, choose 16-page signatures, fold each group of 4 sheets on its own, and bind the groups together.
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+## Additonal notes
 
-## How to use
+- Links, comments, highlights added in a PDF app, and form fields are not copied to the booklet.
+- Password-protected PDFs can't be used. Save a copy without the password first.
+- **From device** reads only the file you pick, so you can use a PDF that is outside your vault.
+- PDFs that mix page sizes can look different. This plugin fits every page to its own half of the sheet.
 
-- Clone this repo.
-- Make sure your NodeJS is at least v18 (`node --version`).
-- `npm i` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+## Install by hand
 
-## Manually installing the plugin
+Copy `main.js` and `manifest.json` into `.obsidian/plugins/booklet-maker` in your vault. Restart Obsidian, then turn on **Booklet Maker** in **Settings -> Community plugins**.
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+## Develop
 
-## Improve code quality with eslint
-
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code.
-- This project already has eslint preconfigured, you can invoke a check by running`npm run lint`
-- Together with a custom eslint [plugin](https://github.com/obsidianmd/eslint-plugin) for Obsidan specific code guidelines.
-- A GitHub action is preconfigured to automatically lint every commit on all branches.
-
-## Document your code with TSDoc
-
-- The sample code documents its classes, functions and settings with [TSDoc](https://tsdoc.org/) comments (`/** ... */`).
-- Your editor shows these comments when you hover over a name or pick it from autocomplete, the same way it shows the documentation in `obsidian.d.ts`.
-- You can document your own code the same way if you like. It is optional, and most helpful where a name alone does not explain what something does.
-
-## Funding URL
-
-You can include funding URLs where people who use your plugin can financially support it.
-
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
-
-```json
-{
-	"fundingUrl": "https://buymeacoffee.com"
-}
+```sh
+npm install
+npm run dev    # rebuild on every change
+npm run build  # check types and build main.js
+npm run lint   # check against Obsidian's plugin rules
 ```
 
-If you have multiple URLs, you can also do:
+The page layout is in `src/booklet.ts` and the dialog is in `src/modal.ts`.
 
-```json
-{
-	"fundingUrl": {
-		"Buy Me a Coffee": "https://buymeacoffee.com",
-		"GitHub Sponsor": "https://github.com/sponsors",
-		"Patreon": "https://www.patreon.com/"
-	}
-}
-```
+## License
 
-## API Documentation
+This plugin is under the MIT License.
 
-See https://docs.obsidian.md
+It bundles [pdf-lib](https://github.com/cantoo-scribe/pdf-lib) and its open source library dependencies, whose licenses require their texts to be included with every copy. Obsidian installs only `manifest.json` and the built `main.js`, so the build adds [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) to the top of `main.js`.
 
-## Contributing to this sample plugin
-
-Only collaborators can open pull requests in this repository. To propose a change:
-
-1. Fork the repository and commit the change on a branch in your fork.
-2. [Open an issue](https://github.com/obsidianmd/obsidian-sample-plugin/issues/new) that explains the change and why it is needed, and links your branch or commit.
-3. A maintainer reviews the proposal and, if it is accepted, lands the change.
-
-If you created your plugin from this template, remove this section from your README.
+Booklet Maker plugin makes no network requests.
