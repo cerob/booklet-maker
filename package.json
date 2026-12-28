@@ -1,27 +1,33 @@
 {
-	"name": "obsidian-sample-plugin",
+	"name": "booklet-maker",
 	"version": "1.0.0",
-	"description": "This is a sample plugin for Obsidian (https://obsidian.md)",
+	"description": "Turn any PDF into a print-ready booklet in a few clicks. Print on both sides, fold, and staple.",
+	"author": "cerob (https://github.com/cerob)",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
-		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"version": "node version-bump.mjs && git add manifest.json versions.json",
-		"lint": "eslint ."
+		"build": "tsc && node esbuild.config.mjs production",
+		"lint": "eslint .",
+		"lint:fix": "npm run lint -- --fix",
+		"version": "node version-bump.mjs && git add manifest.json versions.json package-lock.json",
+		"release:tag": "VERSION=$(node -p \"require('./package.json').version\") && git tag -a \"$VERSION\" -m \"$VERSION\" && git push origin \"$VERSION\""
 	},
-	"keywords": [],
-	"license": "0BSD",
+	"license": "MIT",
+	"homepage": "https://github.com/cerob/booklet-maker#readme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/cerob/booklet-maker.git"
+	},
+	"bugs": "https://github.com/cerob/booklet-maker/issues",
+	"dependencies": {
+		"@cantoo/pdf-lib": "^2.11.1"
+	},
 	"devDependencies": {
-		"@eslint/js": "^9.39.4",
-		"@types/node": "^22.15.17",
-		"esbuild": "0.25.5",
-		"eslint": "^9.39.4",
-		"eslint-plugin-obsidianmd": "^0.4.0",
-		"globals": "^17.6.0",
-		"jiti": "^2.6.1",
+		"esbuild": "^0.28.2",
+		"eslint": "^9.39.5",
+		"eslint-plugin-obsidianmd": "^0.6.0",
 		"obsidian": "latest",
-		"typescript": "^5.8.3",
-		"typescript-eslint": "^8.59.1"
+		"typescript": "^5.8.3"
 	}
 }
