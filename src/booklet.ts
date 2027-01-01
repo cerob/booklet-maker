@@ -67,7 +67,10 @@ export function arrangePages<T>(
 }
 
 /** Read a list such as "1-4, 7, 9-". Returns undefined if it makes no sense for this document. */
-export function parsePages(text: string, pageCount: number): number[] | undefined {
+export function parsePages(
+	text: string,
+	pageCount: number,
+): number[] | undefined {
 	const pages: number[] = [];
 	for (const part of (text.trim() || '-').split(',')) {
 		const match = /^(\d*)\s*(?:(-)\s*(\d*))?$/.exec(part.trim());
@@ -97,15 +100,22 @@ export async function createBooklet(
 
 	const [short, long] = PAPER[options.paper];
 	arrangePages(artwork, options).forEach((side, index) => {
-		const sheet = booklet.addPage(options.flip === 'long' ? [short, long] : [long, short]);
+		const sheet = booklet.addPage(
+			options.flip === 'long' ? [short, long] : [long, short],
+		);
 		if (options.flip === 'long') {
 			// Fronts and backs turn opposite ways, so flipping on the long edge lines them up.
-			const turn: Matrix = index % 2 === 0 ? [0, 1, -1, 0, short, 0] : [0, -1, 1, 0, 0, long];
+			const turn: Matrix =
+				index % 2 === 0
+					? [0, 1, -1, 0, short, 0]
+					: [0, -1, 1, 0, 0, long];
 			sheet.pushOperators(concatTransformationMatrix(...turn));
 		}
 		side.forEach((page, half) => {
 			if (!page) return;
-			const scale = options.scale * Math.min(long / 2 / page.width, short / page.height);
+			const scale =
+				options.scale *
+				Math.min(long / 2 / page.width, short / page.height);
 			// Both pages touch the fold and are centered top to bottom.
 			const x = long / 2 - (half === 0 ? page.width * scale : 0);
 			const y = (short - page.height * scale) / 2;
@@ -140,18 +150,26 @@ export async function createBooklet(
 
 	// Keep hidden layers hidden.
 	const layers = source.catalog.get(PDFName.of('OCProperties'));
-	if (layers) booklet.catalog.set(PDFName.of('OCProperties'), copier.copy(layers));
+	if (layers)
+		booklet.catalog.set(PDFName.of('OCProperties'), copier.copy(layers));
 
 	// Suggest the right print settings to PDF readers that support it.
 	const preferences = booklet.catalog.getOrCreateViewerPreferences();
 	preferences.setPrintScaling(PrintScaling.None);
-	preferences.setDuplex(options.flip === 'long' ? Duplex.DuplexFlipLongEdge : Duplex.DuplexFlipShortEdge);
+	preferences.setDuplex(
+		options.flip === 'long'
+			? Duplex.DuplexFlipLongEdge
+			: Duplex.DuplexFlipShortEdge,
+	);
 
 	return booklet.save();
 }
 
 /** Copy what is printed on a page. Returns undefined for a page with nothing on it. */
-async function copyArtwork(page: PDFPage, copier: PDFObjectCopier): Promise<Artwork | undefined> {
+async function copyArtwork(
+	page: PDFPage,
+	copier: PDFObjectCopier,
+): Promise<Artwork | undefined> {
 	if (!page.node.Contents()) return undefined;
 
 	const { left, bottom, right, top } = visibleArea(page);
@@ -159,18 +177,26 @@ async function copyArtwork(page: PDFPage, copier: PDFObjectCopier): Promise<Artw
 	// Move the visible corner to 0, 0 and apply the page's own rotation.
 	const angle = ((page.getRotation().angle % 360) + 360) % 360;
 	const matrix: Matrix =
-		angle === 90 ? [0, -1, 1, 0, -bottom, right]
-		: angle === 180 ? [-1, 0, 0, -1, right, top]
-		: angle === 270 ? [0, 1, -1, 0, top, -left]
-		: [1, 0, 0, 1, -left, -bottom];
+		angle === 90
+			? [0, -1, 1, 0, -bottom, right]
+			: angle === 180
+				? [-1, 0, 0, -1, right, top]
+				: angle === 270
+					? [0, 1, -1, 0, top, -left]
+					: [1, 0, 0, 1, -left, -bottom];
 
 	const { context } = page.doc;
-	const embedder = await PDFPageEmbedder.for(page.node, { left, bottom, right, top }, matrix);
+	const embedder = await PDFPageEmbedder.for(
+		page.node,
+		{ left, bottom, right, top },
+		matrix,
+	);
 	const ref = await embedder.embedIntoContext(context);
 
 	// Transparency settings live on the page, so carry them over too.
 	const group = page.node.get(PDFName.of('Group'));
-	if (group) context.lookup(ref, PDFStream).dict.set(PDFName.of('Group'), group);
+	if (group)
+		context.lookup(ref, PDFStream).dict.set(PDFName.of('Group'), group);
 
 	const sideways = angle % 180 !== 0;
 	return {
@@ -190,5 +216,10 @@ function visibleArea(page: PDFPage) {
 	const top = Math.min(media.y + media.height, crop.y + crop.height);
 	if (left < right && bottom < top) return { left, bottom, right, top };
 	// The two do not overlap, so ignore the crop box.
-	return { left: media.x, bottom: media.y, right: media.x + media.width, top: media.y + media.height };
+	return {
+		left: media.x,
+		bottom: media.y,
+		right: media.x + media.width,
+		top: media.y + media.height,
+	};
 }

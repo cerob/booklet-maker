@@ -16,17 +16,25 @@ export default class BookletMaker extends Plugin {
 	options: BookletOptions = DEFAULT_OPTIONS;
 
 	async onload() {
-		this.options = { ...DEFAULT_OPTIONS, ...((await this.loadData()) as Partial<BookletOptions> | null) };
+		this.options = {
+			...DEFAULT_OPTIONS,
+			...((await this.loadData()) as Partial<BookletOptions> | null),
+		};
 
 		this.addCommand({
 			id: 'create',
 			name: 'Create booklet from PDF',
-			callback: () => new BookletModal(this, this.app.workspace.getActiveFile()).open(),
+			callback: () =>
+				new BookletModal(
+					this,
+					this.app.workspace.getActiveFile(),
+				).open(),
 		});
 
 		this.registerEvent(
 			this.app.workspace.on('file-menu', (menu, file) => {
-				if (!(file instanceof TFile) || file.extension !== 'pdf') return;
+				if (!(file instanceof TFile) || file.extension !== 'pdf')
+					return;
 				menu.addItem((item) =>
 					item
 						.setTitle('Create booklet')

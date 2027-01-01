@@ -1,5 +1,13 @@
 import { EncryptedPDFError, PDFDocument } from '@cantoo/pdf-lib';
-import { App, ButtonComponent, FuzzySuggestModal, Modal, Notice, Setting, TFile } from 'obsidian';
+import {
+	App,
+	ButtonComponent,
+	FuzzySuggestModal,
+	Modal,
+	Notice,
+	Setting,
+	TFile,
+} from 'obsidian';
 import { BookletOptions, createBooklet, parsePages } from './booklet';
 import type BookletMaker from './main';
 
@@ -12,10 +20,12 @@ const PAPER_NAMES: Record<BookletOptions['paper'], string> = {
 };
 
 const SIGNATURE_NAMES: Record<string, string> = { 0: 'All pages together' };
-for (const size of [4, 8, 12, 16, 20, 24, 32]) SIGNATURE_NAMES[size] = `${size}-page signatures`;
+for (const size of [4, 8, 12, 16, 20, 24, 32])
+	SIGNATURE_NAMES[size] = `${size}-page signatures`;
 
 const SCALE_NAMES: Record<string, string> = {};
-for (let percent = 70; percent <= 130; percent += 5) SCALE_NAMES[percent] = `${percent}%`;
+for (let percent = 70; percent <= 130; percent += 5)
+	SCALE_NAMES[percent] = `${percent}%`;
 
 export class BookletModal extends Modal {
 	private options: BookletOptions;
@@ -53,7 +63,10 @@ export class BookletModal extends Modal {
 			.setName('PDF')
 			.addButton((button) =>
 				button.setButtonText('From vault').onClick(() => {
-					new PdfSuggestModal(this.app, (file) => void this.load(file)).open();
+					new PdfSuggestModal(
+						this.app,
+						(file) => void this.load(file),
+					).open();
 				}),
 			)
 			.addButton((button) =>
@@ -64,7 +77,9 @@ export class BookletModal extends Modal {
 				}),
 			);
 
-		const pagesSetting = new Setting(contentEl).setName('Pages').setDesc('Leave empty for all pages.');
+		const pagesSetting = new Setting(contentEl)
+			.setName('Pages')
+			.setDesc('Leave empty for all pages.');
 		pagesSetting.addText((text) => {
 			nameControl(pagesSetting, text.inputEl);
 			text.setPlaceholder('1-8, 12').onChange((value) => {
@@ -145,7 +160,9 @@ export class BookletModal extends Modal {
 		value: string,
 		onChange: (value: string) => void,
 	) {
-		const setting = new Setting(this.contentEl).setName(name).setDesc(description);
+		const setting = new Setting(this.contentEl)
+			.setName(name)
+			.setDesc(description);
 		setting.addDropdown((dropdown) => {
 			nameControl(setting, dropdown.selectEl);
 			dropdown
@@ -164,7 +181,10 @@ export class BookletModal extends Modal {
 		this.pdf = undefined;
 		this.update('Reading the PDF…');
 		try {
-			const data = source instanceof TFile ? await this.app.vault.readBinary(source) : await source.arrayBuffer();
+			const data =
+				source instanceof TFile
+					? await this.app.vault.readBinary(source)
+					: await source.arrayBuffer();
 			const pdf = await PDFDocument.load(data);
 			pdf.getPages();
 			// Ignore the result if another PDF was chosen in the meantime.
@@ -191,9 +211,12 @@ export class BookletModal extends Modal {
 		const pages = this.selectedPages();
 		this.createButton.setDisabled(!pages);
 		if (message) this.summaryEl.setText(message);
-		else if (pages) this.summaryEl.setText(summarize(pages.length, this.options));
+		else if (pages)
+			this.summaryEl.setText(summarize(pages.length, this.options));
 		else if (this.pdf) {
-			this.summaryEl.setText(`Use page numbers from 1 to ${this.pdf.getPageCount()}, such as 1-8, 12.`);
+			this.summaryEl.setText(
+				`Use page numbers from 1 to ${this.pdf.getPageCount()}, such as 1-8, 12.`,
+			);
 		}
 	}
 
@@ -209,7 +232,10 @@ export class BookletModal extends Modal {
 				source.name.replace(/\.pdf$/i, '') + ' booklet.pdf',
 				source instanceof TFile ? source.path : undefined,
 			);
-			const file = await app.vault.createBinary(path, new Uint8Array(booklet).buffer);
+			const file = await app.vault.createBinary(
+				path,
+				new Uint8Array(booklet).buffer,
+			);
 
 			plugin.options = options;
 			await plugin.saveData(options);
@@ -221,8 +247,12 @@ export class BookletModal extends Modal {
 			);
 		} catch (error) {
 			console.error('Booklet Maker:', error);
-			this.createButton.setDisabled(false).setButtonText('Create booklet');
-			this.update('The booklet could not be created. Try exporting the PDF again.');
+			this.createButton
+				.setDisabled(false)
+				.setButtonText('Create booklet');
+			this.update(
+				'The booklet could not be created. Try exporting the PDF again.',
+			);
 		}
 	}
 }
@@ -257,7 +287,8 @@ class PdfSuggestModal extends FuzzySuggestModal<TFile> {
 
 /** Connect a control to the name of its setting, so screen readers announce it. */
 function nameControl(setting: Setting, controlEl: HTMLElement) {
-	setting.nameEl.id = 'booklet-maker-' + setting.nameEl.getText().replace(/\W+/g, '-');
+	setting.nameEl.id =
+		'booklet-maker-' + setting.nameEl.getText().replace(/\W+/g, '-');
 	controlEl.setAttribute('aria-labelledby', setting.nameEl.id);
 }
 
@@ -270,7 +301,9 @@ function summarize(pageCount: number, options: BookletOptions): string {
 	return (
 		`${count(pageCount, 'page')} on ${count(sheets, 'sheet')} of ${options.paper}` +
 		(signatures > 1 ? `, in ${signatures} signatures. ` : '. ') +
-		(blanks ? `${count(blanks, 'blank page')} at the end.` : 'No blank pages.')
+		(blanks
+			? `${count(blanks, 'blank page')} at the end.`
+			: 'No blank pages.')
 	);
 }
 
