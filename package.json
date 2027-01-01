@@ -1,6 +1,6 @@
 {
 	"name": "booklet-maker",
-	"version": "1.1.0",
+	"version": "1.1.1",
 	"description": "Turn any PDF into a print-ready booklet in a few clicks. Print on both sides, fold, and staple.",
 	"author": "cerob (https://github.com/cerob)",
 	"main": "main.js",
