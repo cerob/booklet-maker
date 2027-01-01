@@ -108,6 +108,18 @@ export class BookletModal extends Modal {
 			String(Math.round(options.scale * 100)),
 			(value) => (options.scale = Number(value) / 100),
 		);
+		this.addDropdown(
+			'Page numbers',
+			'Added in the bottom margin, counting from the first page of the booklet.',
+			{
+				none: 'None',
+				all: 'On every page',
+				'skip-cover': 'On every page except the cover',
+			},
+			options.numbering,
+			(value) =>
+				(options.numbering = value as BookletOptions['numbering']),
+		);
 
 		this.summaryEl = contentEl.createEl('p', { attr: { role: 'status' } });
 

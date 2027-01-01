@@ -8,6 +8,7 @@ const DEFAULT_OPTIONS: BookletOptions = {
 	flip: 'long',
 	binding: 'left',
 	scale: 1,
+	numbering: 'none',
 };
 
 export default class BookletMaker extends Plugin {

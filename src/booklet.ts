@@ -8,6 +8,7 @@ import {
 	PDFRef,
 	PDFStream,
 	PrintScaling,
+	StandardFonts,
 	concatTransformationMatrix,
 	drawObject,
 	popGraphicsState,
@@ -31,6 +32,7 @@ export interface BookletOptions {
 	binding: 'left' | 'right';
 	/** 1 makes each page fill its half of the sheet. */
 	scale: number;
+	numbering: 'none' | 'all' | 'skip-cover';
 }
 
 type Matrix = [number, number, number, number, number, number];
@@ -86,6 +88,7 @@ export async function createBooklet(
 ): Promise<Uint8Array> {
 	const booklet = await PDFDocument.create();
 	const copier = PDFObjectCopier.for(source.context, booklet.context);
+	const font = await booklet.embedFont(StandardFonts.Helvetica);
 
 	const artwork: (Artwork | undefined)[] = [];
 	for (const number of pageNumbers) {
@@ -112,6 +115,26 @@ export async function createBooklet(
 				drawObject(sheet.node.newXObject('Page', page.ref)),
 				popGraphicsState(),
 			);
+
+			const number = artwork.indexOf(page) + 1;
+			if (
+				options.numbering === 'none' ||
+				(options.numbering === 'skip-cover' && number === 1)
+			)
+				return;
+			// Center the number in the bottom margin, on the part of the page that fits the sheet.
+			const text = String(number);
+			const size = short * 0.014;
+			const center = Math.min(page.width * scale, long / 2) / 2;
+			sheet.drawText(text, {
+				x:
+					long / 2 +
+					(half === 0 ? -center : center) -
+					font.widthOfTextAtSize(text, size) / 2,
+				y: Math.max(y, 0) + short * 0.02,
+				size,
+				font,
+			});
 		});
 	});
 

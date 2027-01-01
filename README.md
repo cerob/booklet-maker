@@ -35,6 +35,7 @@ Exporting a note to PDF first is the better and safer approach:
 | Double-sided printing | Long edge is the usual printer setting. For short edge, every sheet is upright on screen.                  |
 | Binding               | Left edge, or right edge for languages read from right to left.                                            |
 | Scale                 | 100% makes each page fill its half of the sheet.                                                           |
+| Page numbers          | None, on every page, or on every page except the cover. Blank pages are not numbered.                      |
 
 If the page count does not divide evenly, blank pages are added at the end. The dialog tells you how many before you create the booklet. It remembers your choices for next time.
 
@@ -46,6 +47,7 @@ A stack of more than about 10 sheets is hard to fold. For a longer document, cho
 - Password-protected PDFs can't be used. Save a copy without the password first.
 - **From device** reads only the file you pick, so you can use a PDF that is outside your vault.
 - PDFs that mix page sizes can look different. This plugin fits every page to its own half of the sheet.
+- Page numbers need an empty bottom margin. When you export a note, keep **Margin** on **Default**, and keep **Scale** at 100% or lower.
 
 ## Install by hand
 
