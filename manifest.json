@@ -1,7 +1,7 @@
 {
 	"id": "booklet-maker",
 	"name": "Booklet Maker",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"minAppVersion": "1.13.4",
 	"description": "Turn any PDF into a print-ready booklet in a few clicks. Print on both sides, fold, and staple.",
 	"author": "cerob",
